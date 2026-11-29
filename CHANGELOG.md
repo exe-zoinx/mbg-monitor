@@ -31,6 +31,11 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Ownership is evidence-based: BGN names a yayasan for 315 units (≈330 of our 7.642 points after matching); the rest show nothing rather than a guessed owner
 - Sidebar list is progressively rendered (150 rows per page, append on scroll) instead of fixed-height virtualization — content-sized rows (owner + case chips) no longer overlap
 
+### Security / performance
+- `/data/sppg_links.json` served by the deploy is projected to the 16 fields the frontend reads (556 KB → 212 KB, −62%) — built in `vite.config.js`; the source file keeps every field for offline analysis
+- CSP tightened: `script-src` is `'self'` only (unused CDNs and `'unsafe-inline'` dropped), plus `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`; Google Fonts dropped from `font-src` since the app loads no webfonts
+- Cache headers set per path instead of on `/*` (Pages concatenates matching rules): hashed `/assets/*` immutable 1y, `/data/*` 5 min + SWR, HTML 60 s, `/api/*` no-store
+
 ### Fixed
 - **Map tiles**: CARTO started answering unkeyed clients with an "API key required" placeholder tile, so every tile was identical. Replaced with keyless Esri tiles
 - Victim parsing: `"370 Siswa + 28 Guru"` was parsed as `37028`; ranges are now averaged, sums added

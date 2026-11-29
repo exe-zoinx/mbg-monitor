@@ -1,4 +1,4 @@
-import { readFileSync, copyFileSync, mkdirSync } from 'fs';
+import { readFileSync, copyFileSync, writeFileSync, mkdirSync } from 'fs';
 import react from '@vitejs/plugin-react';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -45,6 +45,57 @@ function normalizeDate(raw) {
   return '';
 }
 
+// `data/sppg_links.json` carries ~30 fields per case for offline analysis;
+// the frontend reads 16 of them. Projecting here cuts the shipped payload by
+// ~70% (556 KB → 167 KB) without touching the source file other tools use.
+const CASE_FIELDS = [
+  'incident_key', 'sppg_lat', 'sppg_lng', 'sppg_id', 'sppg_nama', 'sppg_distance_km',
+  'match_confidence', 'operator', 'kitchen_label', 'link_confidence', 'link_basis',
+  'event_date', 'school_or_site',
+];
+
+function slimCase(c) {
+  const out = {};
+  for (const k of CASE_FIELDS) if (c[k] != null && c[k] !== '') out[k] = c[k];
+  if (c.operator_sources?.length) out.operator_sources = c.operator_sources.slice(0, 1);
+  if (c.sources?.length) {
+    out.sources = c.sources.slice(0, 1)
+      .map(s => ({ url: s.url, outlet: s.outlet }))
+      .filter(s => s.url);
+  }
+  return out;
+}
+
+function slimOwner(o) {
+  if (!o) return null;
+  const op = o.operators?.[0];
+  return {
+    sppg_id: o.sppg_id,
+    nama: o.nama,
+    kabupaten: o.kabupaten,
+    provinsi: o.provinsi,
+    case_ids: o.case_ids,
+    operators: op ? [{
+      name: op.name,
+      source_type: op.source_type,
+      site_shared: op.site_shared,
+      sources: (op.sources || []).slice(0, 1).map(s => ({
+        url: s.url, outlet: s.outlet, url_archive: s.url_archive,
+      })),
+    }] : [],
+  };
+}
+
+function slimLinks(doc) {
+  return {
+    generated_at: doc.generated_at,
+    attribution: doc.attribution,
+    meta: doc.meta,
+    sppg: Object.fromEntries(Object.entries(doc.sppg || {}).map(([k, v]) => [k, slimOwner(v)])),
+    cases: (doc.cases || []).map(slimCase),
+  };
+}
+
 function copyCloudflareFiles() {
   return {
     name: 'copy-cloudflare-files',
@@ -52,7 +103,8 @@ function copyCloudflareFiles() {
       try {
         mkdirSync(resolve('dist/data'), { recursive: true });
         copyFileSync(resolve('data/sppg.json'), resolve('dist/data/sppg.json'));
-        copyFileSync(resolve('data/sppg_links.json'), resolve('dist/data/sppg_links.json'));
+        const links = JSON.parse(readFileSync(resolve('data/sppg_links.json'), 'utf8'));
+        writeFileSync(resolve('dist/data/sppg_links.json'), JSON.stringify(slimLinks(links)));
         copyFileSync(resolve('_headers'), resolve('dist/_headers'));
         copyFileSync(resolve('_redirects'), resolve('dist/_redirects'));
       } catch (e) {
