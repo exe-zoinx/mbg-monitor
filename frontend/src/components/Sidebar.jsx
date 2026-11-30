@@ -27,6 +27,8 @@ export default function Sidebar({
   linkIndex,
   onlyAccused,
   setOnlyAccused,
+  minVictims,
+  setMinVictims,
   activeMonth,
   onPickMonth,
   onPickProvince,
@@ -70,7 +72,7 @@ export default function Sidebar({
   // page, append another when the list nears its end.
   const FEED_CHUNK = 150;
   const [feedLimit, setFeedLimit] = useState(FEED_CHUNK);
-  useEffect(() => { setFeedLimit(FEED_CHUNK); }, [activeTab, search, filterCat, dateFrom, dateTo, onlyAccused]);
+  useEffect(() => { setFeedLimit(FEED_CHUNK); }, [activeTab, search, filterCat, dateFrom, dateTo, onlyAccused, minVictims]);
   const handleFeedScroll = useCallback((e) => {
     const el = e.target;
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 400) {
@@ -88,7 +90,7 @@ export default function Sidebar({
     [incidents, linkIndex],
   );
 
-  const hasFilter = filterCat !== 'all' || !!dateFrom || !!dateTo || !!onlyAccused;
+  const hasFilter = filterCat !== 'all' || !!dateFrom || !!dateTo || !!onlyAccused || !!minVictims;
 
   const sppgFiltered = useMemo(() => {
     const q = search.toLowerCase();
@@ -465,6 +467,19 @@ export default function Sidebar({
         >
           SPPG disebut{accusedIncidentCount ? ` (${accusedIncidentCount})` : ''}
         </button>
+        <button
+          onClick={() => setMinVictims(v => (v ? 0 : 20))}
+          title="Hanya insiden dengan korban 20 orang atau lebih"
+          style={{
+            fontFamily: 'var(--mo)', fontSize: 9, padding: '3px 8px', borderRadius: 10,
+            cursor: 'pointer', whiteSpace: 'nowrap',
+            border: `1px solid ${minVictims ? 'var(--red)' : 'var(--bd2)'}`,
+            background: minVictims ? 'rgba(248,81,73,0.14)' : 'var(--sf2)',
+            color: minVictims ? 'var(--red)' : 'var(--mu)',
+          }}
+        >
+          ≥20 korban
+        </button>
         {newSinceVisit > 0 && (
           <span
             title={`${newSinceVisit} insiden baru sejak kunjungan terakhir`}
@@ -496,7 +511,7 @@ export default function Sidebar({
         }}>
           <span>{filtered.length} dari {incidents.length} insiden</span>
           <button
-            onClick={() => { setFilterCat('all'); setDateFrom(''); setDateTo(''); setOnlyAccused(false); onPickMonth && onPickMonth(''); }}
+            onClick={() => { setFilterCat('all'); setDateFrom(''); setDateTo(''); setOnlyAccused(false); setMinVictims(0); onPickMonth && onPickMonth(''); }}
             style={{
               fontFamily: 'var(--mo)',
               fontSize: 9,

@@ -675,6 +675,6 @@ function popHTML(inc, linkIndex) {
     ${(inc.schools_list && inc.schools_list.length) ? `<div style="border-top:1px solid var(--bd);padding-top:6px;margin-top:6px;font-family:var(--mo);font-size:10px;color:var(--mu)"><div style="margin-bottom:3px;color:var(--tx)">${fmtNum(inc.schools_list.length)} sekolah terdampak:</div>${inc.schools_list.slice(0, 8).map(s => `&middot; ${esc(s)}`).join('<br/>')}${inc.schools_list.length > 8 ? `<br/>&middot; +${fmtNum(inc.schools_list.length - 8)} lainnya` : ''}</div>` : ''}
     ${inc.geo_precision ? `<div style="font-family:var(--mo);font-size:9px;color:var(--mu);margin-top:4px">Lokasi: ${esc(GEO_LABEL[inc.geo_precision] || inc.geo_precision)}${inc.geo_kelurahan ? ` · ${esc(inc.geo_kelurahan)}` : ''}${inc.geo_kecamatan && inc.geo_kecamatan !== inc.geo_kelurahan ? ` · ${esc(inc.geo_kecamatan)}` : ''}</div>` : ''}
     ${accusedBlock(accused, linkIndex)}
-    <div style="font-family:var(--mo);font-size:9px;color:var(--mu);margin-top:6px">${esc(inc.source || 'Wikipedia')} &middot; <a href="${esc(srcUrl)}" target="_blank" rel="noopener noreferrer" style="color:${srcColor}">${srcLabel}</a></div>
+    <div style="font-family:var(--mo);font-size:9px;color:var(--mu);margin-top:6px">${esc(inc.source || 'Wikipedia')} &middot; <a href="${esc(srcUrl)}" target="_blank" rel="noopener noreferrer" style="color:${srcColor}">${srcLabel}</a> &middot; <a href="/i/${esc(inc.id)}" style="color:var(--blu)">Bagikan</a></div>
   </div>`;
 }

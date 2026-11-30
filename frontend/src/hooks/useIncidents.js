@@ -8,6 +8,7 @@ export function useIncidents(data, linkIndex = null, onlyAccused = false) {
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [minVictims, setMinVictims] = useState(0);
 
   const incidents = useMemo(() => {
     if (!data?.incidents?.length) return [];
@@ -32,6 +33,7 @@ export function useIncidents(data, linkIndex = null, onlyAccused = false) {
         }
         if (dateFrom && i.date < dateFrom) return false;
         if (dateTo && i.date > dateTo) return false;
+        if (minVictims && (i.victims || 0) < minVictims) return false;
         if (!q) return true;
         return (
           (i.title || '').toLowerCase().includes(q) ||
@@ -50,7 +52,7 @@ export function useIncidents(data, linkIndex = null, onlyAccused = false) {
         const bDate = /^\d{4}-\d{2}-\d{2}/.test(b.date) ? b.date : '0000-00-00';
         return bDate.localeCompare(aDate);
       });
-  }, [incidents, filterCat, search, dateFrom, dateTo, onlyAccused, accusedKeys]);
+  }, [incidents, filterCat, search, dateFrom, dateTo, minVictims, onlyAccused, accusedKeys]);
 
   const stats = useMemo(() => {
     const cats = {};
@@ -103,5 +105,7 @@ export function useIncidents(data, linkIndex = null, onlyAccused = false) {
     search,
     setSearch,
     focusInc,
+    minVictims,
+    setMinVictims,
   };
 }

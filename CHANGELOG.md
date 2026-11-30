@@ -23,6 +23,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 - `scripts/seed_d1_coords.py` pushes coordinates + precision into D1, matched on `(date, kabupaten, title)` with no re-insert
 - Nearby pins fan out on 18/36/54 m rings (grouped within ~66 m) so co-located incidents stay individually clickable
 - **Atom feed `/feed.xml`**: langganan 60 insiden terbaru di pembaca berita apa pun (RSS), tautan otomatis terdeteksi di `<head>`, diumumkan di modal Tentang & Data; hanya insiden bertanggal ISO (sama seperti urutan di aplikasi), cache 5 menit di edge
+- **Halaman bagikan `/i/<id>`**: tiap insiden punya tautan yang bisa dibagikan (WhatsApp/X) dengan kartu pratinjau OG server-rendered (judul, lokasi, jumlah korban) yang langsung membuka popup di peta; popup juga menautkan "Bagikan"
+- Filter cepat "≥20 korban" di sidebar untuk menemukan keracunan massal terbesar — sinkron ke deep link `?minv=20`, ikut ter-reset bersama filter lain
 
 ### Changed
 - Analytics panel moved above the sidebar search box and starts collapsed everywhere, with a labelled Buka/Tutup pill (44 px row) so the toggle reads as a control on desktop and mobile with a 3-month-vs-previous-3 trend chip, 18 monthly bars, and a top-6 provinces list (rank · kasus · korban · jiwa); floating mobile button relabelled from "Data" to "Analitik"; desktop "Analitik" button added to the map title bar

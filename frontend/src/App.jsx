@@ -37,6 +37,8 @@ export default function App() {
     setDateFrom,
     dateTo,
     setDateTo,
+    minVictims,
+    setMinVictims,
   } = useIncidents(data, linkIndex, onlyAccused);
 
   const connectionStatus = (() => {
@@ -84,6 +86,7 @@ export default function App() {
     if (p.get('tab') === 'sppg' || p.get('tab') === 'incidents') setActiveTab(p.get('tab'));
     if (p.get('acc') === '1') setOnlyAccused(true);
     if (p.get('id')) focusInc(Number(p.get('id')));
+    if (p.get('minv')) setMinVictims(Number(p.get('minv')) || 0);
     setLinksRestored(true);
   }, []);
   useEffect(() => {
@@ -95,10 +98,11 @@ export default function App() {
     if (dateTo) p.set('to', dateTo);
     if (activeTab !== 'incidents') p.set('tab', activeTab);
     if (onlyAccused) p.set('acc', '1');
+    if (minVictims) p.set('minv', String(minVictims));
     if (activeId) p.set('id', String(activeId));
     const qs = p.toString();
     window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
-  }, [linksRestored, search, filterCat, dateFrom, dateTo, activeTab, activeId, onlyAccused]);
+  }, [linksRestored, search, filterCat, dateFrom, dateTo, activeTab, activeId, onlyAccused, minVictims]);
 
   // ── Keyboard: "/" search, Esc closes overlays ─────────────────────────────
   useEffect(() => {
@@ -195,6 +199,8 @@ export default function App() {
         linkIndex={linkIndex}
         onlyAccused={onlyAccused}
         setOnlyAccused={setOnlyAccused}
+        minVictims={minVictims}
+        setMinVictims={setMinVictims}
         search={search}
         setSearch={setSearch}
         focusInc={focusInc}
