@@ -6,6 +6,7 @@ import { useData } from './hooks/useData';
 import { useIncidents } from './hooks/useIncidents';
 import { useSppg } from './hooks/useSppg';
 import { useLinks } from './hooks/useLinks';
+import OperatorLeaderboard from './components/OperatorLeaderboard';
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -219,6 +220,7 @@ export default function App() {
         newSinceVisit={newSinceVisit}
         onShowData={() => setShowDataModal(true)}
         openAnalyticsSignal={analyticsSignal}
+        linkIndex={linkIndex}
       />
       <div style={{ flex: 1, position: 'relative', minWidth: 0 }}>
         <MapView
