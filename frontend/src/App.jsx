@@ -13,7 +13,7 @@ export default function App() {
   const [onlyAccused, setOnlyAccused] = useState(false);
   const [layers, setLayers] = useState({ keracunan: true, meninggal: true, sppg: true, links: true });
   const { data, isLoading, error } = useData();
-  const sppgQuery = useSppg();
+  const sppgQuery = useSppg(!!data);
   const sppgData = sppgQuery.data;
   const { data: linkIndex } = useLinks();
 
@@ -386,7 +386,7 @@ export default function App() {
               padding: '12px 14px', border: '1px solid var(--bd)',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'var(--mo)', fontSize: 11, fontWeight: 600, color: 'var(--tx)', marginBottom: 6 }}>
-                <Database size={12} /> Source Code
+                <Database size={12} /> Source Code &amp; Feed
               </div>
               <div style={{ fontFamily: 'var(--mo)', fontSize: 10, color: 'var(--mu)', lineHeight: 1.6 }}>
                 Kode sumber tersedia di
@@ -397,6 +397,12 @@ export default function App() {
                 <a href="https://github.com/exe-zoinx/mbg-monitor/issues" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--blu)' }}>
                   issue di GitHub
                 </a>.
+                <br/>
+                Insiden terbaru juga bisa dilacak lewat
+                <a href="/feed.xml" style={{ color: 'var(--blu)' }}>
+                  feed Atom (RSS)
+                </a>
+                — 60 insiden terakhir, diperbarui tiap 5 menit, siap langganan di pembaca berita.
               </div>
             </div>
             <div style={{

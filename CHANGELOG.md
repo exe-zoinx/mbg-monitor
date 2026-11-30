@@ -22,6 +22,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 - **Honest locations**: `scripts/geocode_schools.py` resolves every incident through school → kelurahan → kecamatan → kabupaten → provinsi (Nominatim, validated against the named kabupaten) and stores `geo_precision`; popups state the level, so a regency centroid no longer reads as a school pin
 - `scripts/seed_d1_coords.py` pushes coordinates + precision into D1, matched on `(date, kabupaten, title)` with no re-insert
 - Nearby pins fan out on 18/36/54 m rings (grouped within ~66 m) so co-located incidents stay individually clickable
+- **Atom feed `/feed.xml`**: langganan 60 insiden terbaru di pembaca berita apa pun (RSS), tautan otomatis terdeteksi di `<head>`, diumumkan di modal Tentang & Data; hanya insiden bertanggal ISO (sama seperti urutan di aplikasi), cache 5 menit di edge
 
 ### Changed
 - Analytics panel moved above the sidebar search box and starts collapsed everywhere, with a labelled Buka/Tutup pill (44 px row) so the toggle reads as a control on desktop and mobile with a 3-month-vs-previous-3 trend chip, 18 monthly bars, and a top-6 provinces list (rank · kasus · korban · jiwa); floating mobile button relabelled from "Data" to "Analitik"; desktop "Analitik" button added to the map title bar
@@ -35,6 +36,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 - `/data/sppg_links.json` served by the deploy is projected to the 16 fields the frontend reads (556 KB → 212 KB, −62%) — built in `vite.config.js`; the source file keeps every field for offline analysis
 - CSP tightened: `script-src` is `'self'` only (unused CDNs and `'unsafe-inline'` dropped), plus `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`; Google Fonts dropped from `font-src` since the app loads no webfonts
 - Cache headers set per path instead of on `/*` (Pages concatenates matching rules): hashed `/assets/*` immutable 1y, `/data/*` 5 min + SWR, HTML 60 s, `/api/*` no-store
+- `/api/sppg` (snapshot 4,7 MB) sekarang di-fetch **setelah** payload insiden tampil — pemuatan peta utama tidak lagi berebut bandwidth dengan data SPPG di koneksi lambat (query react-query di-gate `enabled: !!data`)
 
 ### Fixed
 - **Map tiles**: CARTO started answering unkeyed clients with an "API key required" placeholder tile, so every tile was identical. Replaced with keyless Esri tiles
